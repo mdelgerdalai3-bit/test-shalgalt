@@ -2962,8 +2962,8 @@ async function slipHTML(st){const P=makeP(st),A=analyze(P),url=await reportUrl(P
   ${A.strengths.length?`<div class="bx" style="border-color:#16834a"><b>🌟 Сайн мэдэж байгаа</b>${A.strengths.slice(0,3).map(s=>esc(s.name)).join('; ')}</div>`:''}
   ${A.partial.length?`<div class="bx" style="border-color:#e0a100"><b>🌱 Бататгах</b>${A.partial.slice(0,3).map(s=>esc(s.name)).join('; ')}</div>`:''}
   ${(A.weak.length||real.length)?`<div class="bx" style="border-color:#c83e4d"><b>⚠️ Анхаарах</b>${[...A.weak.slice(0,2).map(s=>esc(s.name)),...real.slice(0,2).map(c=>esc(CODES[c.code].n)+(c.count>1?' ('+c.count+' удаа)':''))].join('; ')}</div>`:''}
-  ${P.ai?`<div class="bx" style="border-color:#6d4fd1"><b>💌 Багшаас</b>${esc(P.ai.length>260?P.ai.slice(0,250).replace(/\s+\S*$/,'')+'… (үргэлжлэлийг QR-аас)':P.ai)}</div>`:''}
-  <div class="bx" style="border-color:#6d4fd1"><b>🏠 Гэрт</b>${esc(real.length?CODES[real[0].code].tip:'Дэлгүүр хэсэхдээ үнийг нэмж, хариулт мөнгийг тооцоолуулж сорилт өгөөрэй.')}</div>
+  ${P.ai?`<div class="bx" style="border-color:#6d4fd1"><b>💌 Багшаас</b>${esc(P.ai.length>330?P.ai.slice(0,320).replace(/\s+\S*$/,'')+'… (үргэлжлэлийг QR-аас)':P.ai)}</div>`:''}
+  ${P.ai?'':`<div class="bx" style="border-color:#6d4fd1"><b>🏠 Гэрт</b>${esc(real.length?CODES[real[0].code].tip:'Дэлгүүр хэсэхдээ үнийг нэмж, хариулт мөнгийг тооцоолуулж сорилт өгөөрэй.')}</div>`}
  </div><div class="qrc">${r?r.svg:'QR багтсангүй'}<b>📱 Утсаараа уншуулна уу</b><br>Алдаа бүрийн тайлбар, зөв бодолт, гэрийн дасгал, багшийн зөвлөмжийг дэлгэрэнгүй үзнэ.</div></div>`}
 async function printSlips(all){const list=all?graded():db.st.filter(s=>s.id===cur);if(!list.length)return toast('Дүн шивсэн сурагч алга');
  if(!isPublic()&&!confirm('Веб хаяг тохируулаагүй тул QR код утсан дээр нээгдэхгүй (зөвхөн энэ компьютер дээр). Тэгсэн ч хэвлэх үү?'))return;
