@@ -60,7 +60,12 @@ code{background:#f1f4f9;padding:1px 5px;border-radius:5px;font-size:13px}
 .sh-school{font-size:12pt;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .sh-title{font-size:17pt;font-weight:800;margin-top:2px;line-height:1.2}
 .sh-score{border:2px solid #000;border-radius:8px;padding:3px 10px;text-align:center;font-size:10pt;min-width:30mm}.sh-score b{font-size:17pt;display:block}
-.sh-right{display:flex;gap:4mm;align-items:flex-start}.sh-qr{width:23mm;text-align:center;font-size:6.3pt;line-height:1.1}.sh-qr svg{width:23mm;height:23mm;display:block}
+.sh-right{display:flex;gap:4mm;align-items:flex-start}.sh-body{display:flex;gap:3mm;align-items:stretch;margin-top:2mm}
+.sh-opts2{display:grid;grid-template-columns:auto auto;gap:2.5mm 4mm;align-content:center;font-size:13.5pt;font-weight:700}
+.sh-opts2 span{display:flex;align-items:center;gap:5px}.sh-opts2 i{font-style:normal;display:inline-flex;width:8mm;height:8mm;border:1.4px solid #000;border-radius:50%;align-items:center;justify-content:center;font-size:11pt}
+.sh-work{flex:1;min-width:30mm;height:25mm;border:1px solid #777;display:block}
+.sh-q.g{min-height:0}
+.sh-qr{width:27mm;text-align:center;font-size:6.5pt;line-height:1.1}.sh-qr svg{width:27mm;height:27mm;display:block}
 .sh-fields{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:12.5pt}
 .line{display:inline-block;width:62mm;border-bottom:1px solid #000;height:1em;vertical-align:baseline}.line.s{width:28mm}
 .sh-instr{font-size:11pt;background:#f0f0f0;border-radius:6px;padding:5px 9px;margin-bottom:8px}
@@ -2450,6 +2455,7 @@ var qrcode = function() {
    <button onclick="printExam('blank')">🖨️ Хоосон хуудас хэвлэх</button>
    <button onclick="printExam('students')">🖨️ Сурагч бүрийн нэр + QR-тай хэвлэх</button>
    <button onclick="printExam('key')">🔑 Хариултын түлхүүр (багшид)</button>
+   <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400"><input type="checkbox" id="m_grid" style="width:auto" onchange="db.meta.grid=this.checked;save();renderPreview()"> 📐 Бодолтын дөрвөлжин нүдтэй</label>
   </div>
  </div>
  <div class="split exam-split">
@@ -2789,7 +2795,7 @@ function hasResults(){return db.st.some(s=>(s.a||[]).some(x=>x!=null))}
 function graded(){return db.st.filter(s=>(s.a||[]).some(x=>x!=null))}
 
 /* ---------- 1. Шалгалт бэлтгэх ---------- */
-function renderExam(){['s','subj','c','e','d'].forEach(k=>{$('m_'+k).value=db.meta[k]||''});hdr();renderQList();renderPreview()}
+function renderExam(){['s','subj','c','e','d'].forEach(k=>{$('m_'+k).value=db.meta[k]||''});$('m_grid').checked=db.meta.grid!==false;hdr();renderQList();renderPreview()}
 document.querySelectorAll('[data-m]').forEach(inp=>inp.addEventListener('input',()=>{db.meta[inp.dataset.m]=inp.value;save();clearTimeout(inp._t);inp._t=setTimeout(()=>{renderPreview();hdr()},250)}));
 function renderQList(){$('qCount').textContent=db.q.length+' даалгавар';
  $('qList').innerHTML=db.q.map((q,i)=>`<div class="qed"><div class="num">${i+1}</div><div>
@@ -2818,11 +2824,14 @@ function bulkAdd(replace){const lines=$('bulk').value.split('\n'),out=[],errs=[]
  if(!out.length){$('bulkMsg').innerHTML=`<div class="notice err">${errs.length?errs.map(esc).join('<br>'):'Хоосон байна.'}</div>`;return}
  if(replace){if(!warnResults())return;db.q=out;db.st.forEach(s=>s.a=[]);resetSession()}else db.q.push(...out);
  save();renderExam();$('bulkMsg').innerHTML=`<div class="notice ok">${out.length} даалгавар нэмэгдлээ.${errs.length?'<br>Алгассан: '+errs.map(esc).join('<br>'):''}</div>`;if(!errs.length)$('bulk').value=''}
-function sheetHTML(st){const m=db.meta;return`<div class="sheet">
+let gridN=0;
+/* 5 мм-ийн дөрвөлжин нүд (SVG тул хэвлэхэд заавал гарна) */
+function gridSvg(){const id='gp'+(++gridN);return`<svg class="sh-work" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="${id}" width="18.9" height="18.9" patternUnits="userSpaceOnUse"><path d="M18.9 0V18.9H0" fill="none" stroke="#7d7d7d" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`}
+function sheetHTML(st){const m=db.meta,G=db.meta.grid!==false;return`<div class="sheet">
  <div class="sh-head"><div>${m.s?`<div class="sh-school">${esc(m.s)}</div>`:''}<div class="sh-title">${esc(m.subj)}: ${esc(m.e)}</div></div><div class="sh-right"><div class="sh-score">Зөв<b>&nbsp;&nbsp;&nbsp;&nbsp;/ ${db.q.length}</b></div>${st&&st.qid?(()=>{const r=qrSvg(paperUrl(st));return r?`<div class="sh-qr">${r.svg}📱 Эцэг эхэд: засагдсаны дараа уншуулна</div>`:''})():''}</div></div>
  <div class="sh-fields"><span>Нэр: ${st?`<b>${esc(st.name)}</b>`:'<i class="line"></i>'}</span><span>Анги: <b>${esc(m.c)}</b></span><span>Огноо: ${m.d?`<b>${esc(m.d)}</b>`:'<i class="line s"></i>'}</span>${st?`<span>Код: <b>${esc(st.code)}</b></span>`:''}</div>
- <div class="sh-instr">✏️ Даалгавар бүрийг анхааралтай бодоод, <b>зөв хариултын үсгийг дугуйлна уу.</b> Бодолтоо хүрээн доторх хоосон зайд хийж болно.</div>
- <div class="sh-grid">${db.q.map((q,i)=>`<div class="sh-q"><div class="sh-qt"><span class="n">${i+1}</span>${q.t?esc(q.t):`<span class="ex">${esc(q.x)} = ?</span>`}</div><div class="sh-opts">${q.o.map((o,j)=>`<span><i>${LET[j]}</i>${esc(o)}</span>`).join('')}</div></div>`).join('')}</div>
+ <div class="sh-instr">✏️ Даалгавар бүрийг анхааралтай бодоод, <b>зөв хариултын үсгийг дугуйлна уу.</b> ${G?'Бодолтоо даалгавар бүрийн <b>дөрвөлжин нүдэнд</b> хийнэ.':'Бодолтоо хүрээн доторх хоосон зайд хийж болно.'}</div>
+ <div class="sh-grid">${db.q.map((q,i)=>`<div class="sh-q${G?' g':''}"><div class="sh-qt"><span class="n">${i+1}</span>${q.t?esc(q.t):`<span class="ex">${esc(q.x)} = ?</span>`}</div>${G?`<div class="sh-body"><div class="sh-opts2">${q.o.map((o,j)=>`<span><i>${LET[j]}</i>${esc(o)}</span>`).join('')}</div>${gridSvg()}</div>`:`<div class="sh-opts">${q.o.map((o,j)=>`<span><i>${LET[j]}</i>${esc(o)}</span>`).join('')}</div>`}</div>`).join('')}</div>
  <div class="sh-foot"><span>Багшийн гарын үсэг: ____________</span><span>${st&&st.qid?'📱 Баруун дээд булангийн QR-аар хүүхдийн дэлгэрэнгүй тайланг үзнэ':'Эцэг эхийн QR тайлан шалгалтын дараа өгөгдөнө 📱'}</span></div></div>`}
 function keyHTML(){const m=db.meta;return`<div class="sheet"><div class="sh-head"><div><div class="sh-school">${esc(jn(m.s,m.c))}</div><div class="sh-title">ХАРИУЛТЫН ТҮЛХҮҮР — ${esc(m.e)}</div></div><div class="sh-score">Багшид</div></div>
  <table class="keyt"><tr><th style="width:5%">№</th><th style="width:30%">Даалгавар</th><th style="width:10%">Зөв</th><th>Буруу хувилбар бүр юуг илтгэх вэ (алдааны код)</th></tr>
