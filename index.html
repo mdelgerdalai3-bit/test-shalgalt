@@ -60,11 +60,12 @@ code{background:#f1f4f9;padding:1px 5px;border-radius:5px;font-size:13px}
 .sh-school{font-size:12pt;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .sh-title{font-size:17pt;font-weight:800;margin-top:2px;line-height:1.2}
 .sh-score{border:2px solid #000;border-radius:8px;padding:3px 10px;text-align:center;font-size:10pt;min-width:30mm}.sh-score b{font-size:17pt;display:block}
+.sh-right{display:flex;gap:4mm;align-items:flex-start}.sh-qr{width:23mm;text-align:center;font-size:6.3pt;line-height:1.1}.sh-qr svg{width:23mm;height:23mm;display:block}
 .sh-fields{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0;font-size:12.5pt}
 .line{display:inline-block;width:62mm;border-bottom:1px solid #000;height:1em;vertical-align:baseline}.line.s{width:28mm}
 .sh-instr{font-size:11pt;background:#f0f0f0;border-radius:6px;padding:5px 9px;margin-bottom:8px}
 .sh-grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm 5mm}
-.sh-q{border:1.3px solid #333;border-radius:8px;padding:3mm 4mm;break-inside:avoid;page-break-inside:avoid;min-height:31mm;display:flex;flex-direction:column;justify-content:space-between}
+.sh-q{border:1.3px solid #333;border-radius:8px;padding:3mm 4mm;break-inside:avoid;page-break-inside:avoid;min-height:28mm;display:flex;flex-direction:column;justify-content:space-between}
 .sh-qt{font-size:12.5pt;line-height:1.35}.sh-qt .n{display:inline-flex;width:7mm;height:7mm;border-radius:50%;background:#000;color:#fff;align-items:center;justify-content:center;font-size:10pt;font-weight:700;margin-right:6px;vertical-align:middle}
 .sh-qt .ex{font-size:18pt;font-weight:700;letter-spacing:.5px;vertical-align:middle}
 .sh-opts{display:flex;justify-content:space-between;margin-top:3mm;font-size:13.5pt;font-weight:700}
@@ -2447,7 +2448,7 @@ var qrcode = function() {
   <div class="actions">
    <label style="margin:0;display:flex;align-items:center;gap:6px;font-weight:400">Хоосон хуудас <input id="copies" type="number" min="1" max="60" value="1" style="width:70px"> хувь</label>
    <button onclick="printExam('blank')">🖨️ Хоосон хуудас хэвлэх</button>
-   <button onclick="printExam('students')">🖨️ Сурагч бүрийн нэртэй хэвлэх</button>
+   <button onclick="printExam('students')">🖨️ Сурагч бүрийн нэр + QR-тай хэвлэх</button>
    <button onclick="printExam('key')">🔑 Хариултын түлхүүр (багшид)</button>
   </div>
  </div>
@@ -2514,6 +2515,14 @@ var qrcode = function() {
     <button class="primary" onclick="printSlips(false)">🖨️ Энэ тайланг хэвлэх</button><button class="green" onclick="printSlips(true)">🖨️ Бүх сурагчийн QR тайлан хэвлэх</button></div>
   </div>
   <div id="anEmpty"></div>
+ </div>
+ <div class="card" id="pubCard">
+  <h2 style="margin-bottom:6px">📤 Шалгалтын хуудсан дээрх QR-аар эцэг эхэд нээх</h2>
+  <p class="muted" style="margin-top:0">Шалгалтыг «Сурагч бүрийн нэр + QR-тай» хэвлэсэн бол засаж дууссаны дараа энэ 3 алхмыг хийнэ. Тэгвэл эцэг эх засагдсан хуудсан дээрх QR-г уншуулаад тайланг үзнэ. Файл шифрлэгдсэн тул зөвхөн тухайн хүүхдийн хуудсан дээрх QR-аар л тайлан нээгдэнэ.</p>
+  <div id="pubInfo" class="muted"></div>
+  <div class="actions"><button class="primary" onclick="downloadPublish()">① Нийтлэх файл татах</button><button onclick="openUpload()">② GitHub-д оруулах хуудас нээх</button><button class="green" onclick="checkPublish()">③ Нийтлэгдсэн эсэхийг шалгах</button></div>
+  <p class="muted" style="margin:8px 0 0">② дээр: татсан <b>.json</b> файлаа хуудас руу чирж оруулаад доод талын ногоон <b>«Commit changes»</b> товчийг дарна. 1–2 минутын дараа ③-аар шалгана. Захидал засах, дүн өөрчлөх бүрт ①②-ыг давтаж ижил нэртэй файлыг дахин оруулна.</p>
+  <div id="pubMsg"></div>
  </div>
  <details class="card" id="batchCard">
   <summary style="cursor:pointer"><b style="font-size:17px">🤖 Бүх ангийн захидлыг claude.ai-аар нэг дор бичүүлэх</b> <span class="muted">— API түлхүүр хэрэггүй</span> <span id="batchStat" class="badge violet"></span></summary>
@@ -2752,6 +2761,14 @@ function ub32(s){let bits=0,val=0;const o=[];for(const ch of s.toUpperCase()){co
 async function decodeP(s){const kind=s[0],u=kind==='Y'?ub32(s.slice(1)):ub64u(s.slice(1));let json;
  if(kind==='y'||kind==='Y')json=unmapBytes(await inflate(u));else if(kind==='z')json=new TextDecoder().decode(await inflate(u));else json=new TextDecoder().decode(u);
  return unpackP(JSON.parse(json))}
+
+/* Цаасан QR: сурагч бүрийн тайланг AES-GCM-ээр шифрлэнэ. Түлхүүр зөвхөн тухайн хүүхдийн хуудсан дээрх QR-д байна. */
+function rndBytes(n){return crypto.getRandomValues(new Uint8Array(n))}
+function rid(n){const A='abcdefghijkmnpqrstuvwxyz23456789';return Array.from(rndBytes(n),x=>A[x%A.length]).join('')}
+async function encBlob(P,k){const key=await crypto.subtle.importKey('raw',ub64u(k),'AES-GCM',false,['encrypt']),iv=rndBytes(12);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,await deflate(mapBytes(JSON.stringify(packP(P))))));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return b64u(o)}
+async function decBlob(blob,k){const u=ub64u(blob),key=await crypto.subtle.importKey('raw',ub64u(k),'AES-GCM',false,['decrypt']);
+ const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12)));return unpackP(JSON.parse(unmapBytes(await inflate(pt))))}
 </script>
 <script>
 const KEY='oyun_test_ai_v1',KEYAPI='oyun_test_ai_apikey';
@@ -2792,20 +2809,21 @@ $('qList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(act==='up'&&i>0){[db.q[i-1],db.q[i]]=[db.q[i],db.q[i-1]];db.st.forEach(s=>{if(s.a){[s.a[i-1],s.a[i]]=[s.a[i],s.a[i-1]]}})}
  if(act==='regen'){const q=db.q[i],ex=parseExpr(q.x);if(ex){const m=makeOptions(ex,Date.now()%1e9);q.o=m.o;q.k=m.k}}
  save();renderQList();renderPreview()});
-function warnResults(){return!hasResults()||confirm('Сурагчдын шивсэн хариу байна. Тестийг солиход хуучин хариунууд таарахгүй болно. Үргэлжлүүлэх үү? (Дүнгүүд арилна)')}
-function genNew(){if(!warnResults())return;db.q=genExam(+$('genN').value,$('genWord').checked,Date.now()%1e9);db.st.forEach(s=>s.a=[]);save();renderExam();toast('Шинэ тест үүслээ')}
-function resetDefault(){if(!warnResults())return;db.q=defaultQs();db.st.forEach(s=>s.a=[]);save();renderExam()}
+function resetSession(){db.examId='';db.printed=false;db.st.forEach(s=>{delete s.qid;delete s.qkey})}
+function warnResults(){if(db.printed&&!confirm('Энэ тестийг сурагчдын нэртэй QR-тай хуудсаар хэвлэсэн байна. Тестийг солибол хэвлэсэн хуудсуудын QR шинэ тестэд ажиллахгүй (шинэ хуудас хэвлэнэ). Үргэлжлүүлэх үү?'))return false;return!hasResults()||confirm('Сурагчдын шивсэн хариу байна. Тестийг солиход хуучин хариунууд таарахгүй болно. Үргэлжлүүлэх үү? (Дүнгүүд арилна)')}
+function genNew(){if(!warnResults())return;db.q=genExam(+$('genN').value,$('genWord').checked,Date.now()%1e9);db.st.forEach(s=>s.a=[]);resetSession();save();renderExam();toast('Шинэ тест үүслээ')}
+function resetDefault(){if(!warnResults())return;db.q=defaultQs();db.st.forEach(s=>s.a=[]);resetSession();save();renderExam()}
 function addBlank(){db.q.push(qFromExpr(parseExpr('50 + 25'),''));save();renderQList();renderPreview()}
 function bulkAdd(replace){const lines=$('bulk').value.split('\n'),out=[],errs=[];lines.forEach((l,n)=>{try{const q=parseLine(l);if(q)out.push(q)}catch(e){errs.push(`${n+1}-р мөр: ${e.message}`)}});
  if(!out.length){$('bulkMsg').innerHTML=`<div class="notice err">${errs.length?errs.map(esc).join('<br>'):'Хоосон байна.'}</div>`;return}
- if(replace){if(!warnResults())return;db.q=out;db.st.forEach(s=>s.a=[])}else db.q.push(...out);
+ if(replace){if(!warnResults())return;db.q=out;db.st.forEach(s=>s.a=[]);resetSession()}else db.q.push(...out);
  save();renderExam();$('bulkMsg').innerHTML=`<div class="notice ok">${out.length} даалгавар нэмэгдлээ.${errs.length?'<br>Алгассан: '+errs.map(esc).join('<br>'):''}</div>`;if(!errs.length)$('bulk').value=''}
 function sheetHTML(st){const m=db.meta;return`<div class="sheet">
- <div class="sh-head"><div>${m.s?`<div class="sh-school">${esc(m.s)}</div>`:''}<div class="sh-title">${esc(m.subj)}: ${esc(m.e)}</div></div><div class="sh-score">Зөв<b>&nbsp;&nbsp;&nbsp;&nbsp;/ ${db.q.length}</b></div></div>
+ <div class="sh-head"><div>${m.s?`<div class="sh-school">${esc(m.s)}</div>`:''}<div class="sh-title">${esc(m.subj)}: ${esc(m.e)}</div></div><div class="sh-right"><div class="sh-score">Зөв<b>&nbsp;&nbsp;&nbsp;&nbsp;/ ${db.q.length}</b></div>${st&&st.qid?(()=>{const r=qrSvg(paperUrl(st));return r?`<div class="sh-qr">${r.svg}📱 Эцэг эхэд: засагдсаны дараа уншуулна</div>`:''})():''}</div></div>
  <div class="sh-fields"><span>Нэр: ${st?`<b>${esc(st.name)}</b>`:'<i class="line"></i>'}</span><span>Анги: <b>${esc(m.c)}</b></span><span>Огноо: ${m.d?`<b>${esc(m.d)}</b>`:'<i class="line s"></i>'}</span>${st?`<span>Код: <b>${esc(st.code)}</b></span>`:''}</div>
  <div class="sh-instr">✏️ Даалгавар бүрийг анхааралтай бодоод, <b>зөв хариултын үсгийг дугуйлна уу.</b> Бодолтоо хүрээн доторх хоосон зайд хийж болно.</div>
  <div class="sh-grid">${db.q.map((q,i)=>`<div class="sh-q"><div class="sh-qt"><span class="n">${i+1}</span>${q.t?esc(q.t):`<span class="ex">${esc(q.x)} = ?</span>`}</div><div class="sh-opts">${q.o.map((o,j)=>`<span><i>${LET[j]}</i>${esc(o)}</span>`).join('')}</div></div>`).join('')}</div>
- <div class="sh-foot"><span>Багшийн гарын үсэг: ____________</span><span>Эцэг эхийн QR тайлан шалгалтын дараа өгөгдөнө 📱</span></div></div>`}
+ <div class="sh-foot"><span>Багшийн гарын үсэг: ____________</span><span>${st&&st.qid?'📱 Баруун дээд булангийн QR-аар хүүхдийн дэлгэрэнгүй тайланг үзнэ':'Эцэг эхийн QR тайлан шалгалтын дараа өгөгдөнө 📱'}</span></div></div>`}
 function keyHTML(){const m=db.meta;return`<div class="sheet"><div class="sh-head"><div><div class="sh-school">${esc(jn(m.s,m.c))}</div><div class="sh-title">ХАРИУЛТЫН ТҮЛХҮҮР — ${esc(m.e)}</div></div><div class="sh-score">Багшид</div></div>
  <table class="keyt"><tr><th style="width:5%">№</th><th style="width:30%">Даалгавар</th><th style="width:10%">Зөв</th><th>Буруу хувилбар бүр юуг илтгэх вэ (алдааны код)</th></tr>
  ${db.q.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.t?q.t+' ['+q.x+']':q.x)}${q.t&&!q.x?'':''}</td><td><b>${LET[q.k]}) ${esc(q.o[q.k])}</b></td><td>${q.o.map((o,j)=>{const c=diagnose(q,j);return c?`${LET[j]}) ${esc(o)} → <b>${c}</b> ${esc(CODES[c].n)}`:''}).filter(Boolean).join('<br>')}</td></tr>`).join('')}</table></div>`}
@@ -2814,7 +2832,7 @@ function doPrint(html){$('printArea').innerHTML=html;setTimeout(()=>window.print
 window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
 function printExam(mode){if(!db.q.length)return toast('Тестэд даалгавар алга');
  if(mode==='key')return doPrint(keyHTML());
- if(mode==='students'){if(!db.st.length){toast('Эхлээд «Дүн шивэх» хэсэгт сурагчдаа бүртгэнэ үү');return}return doPrint(db.st.map(s=>sheetHTML(s)).join(''))}
+ if(mode==='students'){if(!db.st.length){toast('Эхлээд «Дүн шивэх» хэсэгт сурагчдаа бүртгэнэ үү');return}ensureExam();db.printed=true;save();return doPrint(db.st.map(s=>sheetHTML(s)).join(''))}
  const n=Math.max(1,Math.min(60,+$('copies').value||1));doPrint(Array.from({length:n},()=>sheetHTML(null)).join(''))}
 
 /* ---------- 2. Дүн шивэх ---------- */
@@ -2848,7 +2866,10 @@ $('entryTable').addEventListener('click',e=>{const b=e.target.closest('button');
 
 /* ---------- 3. Шинжилгээ + QR ---------- */
 function makeP(st){const m=db.meta;return{s:m.s,c:m.c,e:m.e,d:m.d,sj:m.subj,n:st.name,q:db.q,a:db.q.map((_,i)=>{const v=(st.a||[])[i];return v==null?-1:v}),ai:st.ai||'',nt:st.nt||'',af:!!st.af}}
-const SITE='https://mdelgerdalai3-bit.github.io/test-shalgalt/';
+const SITE='https://mdelgerdalai3-bit.github.io/test-shalgalt/',REPO='mdelgerdalai3-bit/test-shalgalt';
+function pubBase(){return(db.base||'').trim()||SITE}
+function ensureExam(){if(!db.examId)db.examId=rid(8);db.st.forEach(s=>{if(!s.qid){s.qid=rid(6);s.qkey=b64u(rndBytes(16))}});save()}
+function paperUrl(st){return pubBase()+'#p='+db.examId+'.'+st.qid+'.'+st.qkey}
 function baseUrl(){const b=(db.base||'').trim();if(b)return b;return/^https?:/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?location.href.split('#')[0]:SITE}
 function isPublic(){return/^https?:\/\//.test(baseUrl())&&!/^https?:\/\/(localhost|127\.)/.test(baseUrl())}
 async function reportUrl(P){return baseUrl()+'#r='+await encodeP(P)}
@@ -2885,7 +2906,7 @@ function reportHTML(P,A,opt={}){const T=!!opt.teacher,pr=practice(P,A);
  ${realCodes.length?`<div class="box"><h3>👨‍👩‍👧 Эцэг эхэд зөвлөх арга, тоглоом</h3><ul>${realCodes.slice(0,3).map(c=>`<li>${esc(CODES[c.code].tip)}</li>`).join('')}</ul></div>`:`<div class="box"><h3>👨‍👩‍👧 Эцэг эхэд</h3><p style="margin:0">Хүүхдээ магтаж урамшуулаарай! Дэлгүүр хэсэхдээ үнийг нэмж, хариулт мөнгийг тооцоолуулах нь 200 доторх тоог нэмэх, хасах чадварыг улам бататгана.</p></div>`}
  <p class="muted" style="text-align:center">Тайланг ангийн багш бэлтгэв${(P.s||P.c)?' ('+esc(jn(P.s,P.c))+')':''}. Асуух зүйл байвал багштайгаа холбогдоно уу.</p></div>`}
 function renderAnalysis(){const G=graded();$('anSel').innerHTML=G.map(s=>`<option value="${s.id}">${esc(s.code)} · ${esc(s.name)} (${scoreOf(s)}/${db.q.length})</option>`).join('');
- const none=!G.length;$('anBody').classList.toggle('hide',none);$('batchCard').classList.toggle('hide',none);renderBatchSel();$('anEmpty').innerHTML=none?'<div class="notice">Дүн шивсэн сурагч алга. «2. Дүн шивэх» хэсэгт хүүхдүүдийн сонгосон хариуг оруулна уу.</div>':'';
+ const none=!G.length;$('anBody').classList.toggle('hide',none);$('batchCard').classList.toggle('hide',none);$('pubCard').classList.toggle('hide',none);renderBatchSel();renderPubInfo();$('anEmpty').innerHTML=none?'<div class="notice">Дүн шивсэн сурагч алга. «2. Дүн шивэх» хэсэгт хүүхдүүдийн сонгосон хариуг оруулна уу.</div>':'';
  if(none)return;if(!G.some(s=>s.id===cur))cur=G[0].id;$('anSel').value=cur;renderStudent()}
 function stepStudent(d){const G=graded();let i=G.findIndex(s=>s.id===cur)+d;if(i<0||i>=G.length)return;cur=G[i].id;$('anSel').value=cur;renderStudent()}
 let curUrl='';
@@ -2940,6 +2961,20 @@ async function runAI(){const st=db.st.find(s=>s.id===cur);if(!st)return;const ke
   $('aiText').value=txt;$('aiFlag').checked=true;aiCount();$('aiMsg').innerHTML='<div class="notice info">AI захидал бичлээ. <b>Уншиж, шаардлагатай бол засаад</b> «Хадгалж QR-д оруулах» дарна уу.</div>'}
  catch(e){$('aiMsg').innerHTML=`<div class="notice err">Алдаа: ${esc(e.message)}</div>`}
  finally{btn.disabled=false;btn.textContent='✨ Claude-аар бичүүлэх'}}
+function renderPubInfo(){const G=graded(),withQ=G.filter(s=>s.qid).length;
+ $('pubInfo').innerHTML=db.examId?`Шалгалтын дугаар: <b>${esc(db.examId)}</b> · QR-тай хэвлэсэн сурагч: <b>${db.st.filter(s=>s.qid).length}</b> · дүн шивсэн (QR-тай): <b>${withQ}</b>${G.length>withQ?` <span class="badge amber">${G.length-withQ} сурагч QR-гүй (хэвлэсний дараа нэмэгдсэн)</span>`:''}`:'<span class="badge amber">Анхаар</span> Энэ тестийг сурагчдын нэр + QR-тай хараахан хэвлээгүй байна. «1. Шалгалт бэлтгэх» → «Сурагч бүрийн нэр + QR-тай хэвлэх».'}
+async function buildPublish(){const G=graded().filter(s=>s.qid),o={};for(const st of G)o[st.qid]=await encBlob(makeP(st),st.qkey);return{v:1,e:db.examId,t:new Date().toISOString().slice(0,16),n:G.length,s:o}}
+async function downloadPublish(){if(!db.examId){$('pubMsg').innerHTML='<div class="notice">Эхлээд шалгалтыг сурагчдын нэр + QR-тай хэвлэнэ үү.</div>';return}
+ const d=await buildPublish();if(!d.n){$('pubMsg').innerHTML='<div class="notice">QR-тай сурагчдын дүн шивэгдээгүй байна.</div>';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=db.examId+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ $('pubMsg').innerHTML=`<div class="notice ok"><b>${esc(db.examId)}.json</b> татагдлаа (${d.n} сурагч). Одоо «② GitHub-д оруулах» дарж энэ файлыг оруулна уу.</div>`}
+function openUpload(){window.open('https://github.com/'+REPO+'/upload/main/r','_blank','noopener')}
+async function checkPublish(){if(!db.examId)return;$('pubMsg').innerHTML='<div class="notice info">Шалгаж байна…</div>';
+ try{const r=await fetch(new URL('r/'+db.examId+'.json?t='+Date.now(),pubBase()),{cache:'no-store'});if(!r.ok)throw new Error('404');const d=await r.json();
+  const G=graded().filter(s=>s.qid),miss=[],old=[];for(const st of G){const b=d.s[st.qid];if(!b){miss.push(st.code);continue}
+   try{const P=await decBlob(b,st.qkey),c=makeP(st);if(P.a.join()!==c.a.join()||P.ai!==c.ai||P.nt!==c.nt||P.n!==c.n)old.push(st.code)}catch(e){old.push(st.code)}}
+  $('pubMsg').innerHTML=`<div class="notice ${miss.length||old.length?'':'ok'}">✓ Нийтлэгдсэн: ${G.length-miss.length-old.length}/${G.length} сурагчийн тайлан эцэг эхэд нээлттэй (${esc(d.t.replace('T',' '))}).${miss.length?`<br>Файлд байхгүй: ${miss.join(', ')}.`:''}${old.length?`<br>Нийтэлснээс хойш өөрчлөгдсөн: ${old.join(', ')}.`:''}${miss.length||old.length?'<br>①②-ыг дахин хийнэ үү.':''}</div>`}
+ catch(e){$('pubMsg').innerHTML='<div class="notice">Одоогоор нийтлэгдээгүй байна. GitHub-д оруулснаас хойш 1–2 минут хүлээгээд дахин шалгана уу.</div>'}}
 function renderBatchSel(){const G=graded(),sel=$('batchSel'),old=sel.value,o=[];for(let i=0;i<G.length;i+=10){const L=G.slice(i,i+10),done=L.filter(s=>s.ai).length;o.push(`<option value="${i}">${esc(L[0].code)}–${esc(L[L.length-1].code)} (${L.length} сурагч${done?', '+done+' захидалтай':''})</option>`)}
  sel.innerHTML=o.join('');if([...sel.options].some(x=>x.value===old))sel.value=old;const d=G.filter(s=>s.ai).length;$('batchStat').textContent=G.length?`${d}/${G.length} захидал бэлэн`:''}
 function copyBatch(open){const G=graded(),i=+$('batchSel').value||0,L=G.slice(i,i+10);if(!L.length)return;const ok=copySync(batchPrompt(L));
@@ -3008,13 +3043,21 @@ function clearStudents(){if(confirm('Бүх сурагч, шивсэн дүнг 
 function resetAll(){if(confirm('Тест, сурагч, бүх мэдээллийг анхны байдалд оруулах уу?')){db=defaultDb();save();showTab('exam')}}
 
 /* ---------- Эхлэл: QR-аар орж ирсэн бол эцэг эхийн тайлан ---------- */
-async function boot(){const h=location.hash;
+const WAIT='<div class="rep"><div class="box sum" style="text-align:center"><h3>⏳ Тайлан хараахан бэлэн болоогүй байна</h3><p style="margin:0">Багш шалгалтыг засаж дууссаны дараа тайлан энд нээгдэнэ. Хүүхдийн засагдсан хуудсыг гартаа авсны дараа энэ QR-г дахин уншуулна уу.</p></div></div>';
+async function bootPaper(h){document.body.classList.add('pmode');const[e,q,k]=h.slice(3).split('.');
+ try{if(typeof DecompressionStream==='undefined'||!crypto.subtle)throw new Error('old');
+  const r=await fetch('r/'+encodeURIComponent(e)+'.json?t='+Date.now(),{cache:'no-store'});if(r.status===404){$('parentView').innerHTML=WAIT;return}if(!r.ok)throw new Error('net');
+  const d=await r.json();if(!d.s||!d.s[q]){$('parentView').innerHTML=WAIT;return}
+  const P=await decBlob(d.s[q],k),A=analyze(P);document.title=P.n+' · эцэг эхийн тайлан';
+  $('parentView').innerHTML=`<div class="pm-top">${esc(jn((P.s||'').toUpperCase(),'ЭЦЭГ ЭХЭД ЗОРИУЛСАН ТАЙЛАН'))}</div>`+reportHTML(P,A,{teacher:false})}
+ catch(err){$('parentView').innerHTML=`<div class="rep"><div class="notice err">${err.message==='old'?'Таны утасны браузер хуучин байна. Chrome эсвэл Safari-г шинэчлээд дахин уншуулна уу.':err.message==='net'?'Интернэт холболтоо шалгаад дахин уншуулна уу.':'Тайланг нээж чадсангүй. QR кодыг дахин уншуулна уу.'}</div></div>`}}
+async function boot(){const h=location.hash;if(h.startsWith('#p='))return bootPaper(h);
  if(h.startsWith('#r=')){document.body.classList.add('pmode');
   try{if(/[zyY]/.test(h[3])&&typeof DecompressionStream==='undefined')throw new Error('old');const P=await decodeP(h.slice(3)),A=analyze(P);document.title=P.n+' · эцэг эхийн тайлан';
    $('parentView').innerHTML=`<div class="pm-top">${esc(jn((P.s||'').toUpperCase(),'ЭЦЭГ ЭХЭД ЗОРИУЛСАН ТАЙЛАН'))}</div>`+reportHTML(P,A,{teacher:false})}
   catch(e){$('parentView').innerHTML=`<div class="rep"><div class="notice err">${e.message==='old'?'Таны утасны браузер хуучин байна. Chrome эсвэл Safari-г шинэчлээд дахин уншуулна уу.':'Тайланг уншиж чадсангүй. QR кодыг дахин уншуулна уу.'}</div></div>`}return}
  renderExam()}
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#r=')||document.body.classList.contains('pmode'))location.reload()});
+window.addEventListener('hashchange',()=>{if(/^#[rp]=/.test(location.hash)||document.body.classList.contains('pmode'))location.reload()});
 boot();
 </script>
 </body></html>
