@@ -110,6 +110,29 @@ code{background:#f1f4f9;padding:1px 5px;border-radius:5px;font-size:13px}
 #toast.show{transform:translateX(-50%) translateY(0)}
 footer{text-align:center;color:#8290a5;padding:22px;font-size:12px}
 /* эцэг эхийн горим (QR-аар нээгдэхэд) */
+
+/* цахим шалгалт (хүүхдийн дэлгэц) */
+#kidView{display:none}body.kmode #app{display:none}body.kmode #kidView{display:block}body.kmode{background:#eaf1fd}
+.kd{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+.kd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#24416e;font-weight:700;font-size:14px}
+.kd-card{background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 8px 28px #203b6818;margin-top:12px}
+.kd h1{font-size:24px;margin:0 0 6px;color:#142b59}.kd h2{font-size:20px}
+.kd-prog{height:10px;background:#dbe6f7;border-radius:10px;overflow:hidden;margin:10px 0 2px}.kd-prog span{display:block;height:100%;background:linear-gradient(90deg,#2864dc,#16834a);transition:width .3s}
+.kd-q{font-size:23px;line-height:1.45;font-weight:700;margin:4px 0 18px;color:#18243b}.kd-q .ex{font-size:38px;white-space:nowrap}.kd-q .lv{font-size:15px;color:#b7791f;display:block;margin-bottom:4px}
+.kd-opts{display:grid;gap:12px}
+.kd-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#f4f7fc;border:3px solid #dce5f2;border-radius:18px;padding:12px 16px;font-size:22px;font-weight:700;color:#18243b}
+.kd-opt i{flex:0 0 auto;display:inline-flex;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #9bb3da;align-items:center;justify-content:center;font-style:normal;color:#2864dc}
+.kd-opt.sel{border-color:#2864dc;background:#e3edff}.kd-opt.sel i{background:#2864dc;color:#fff;border-color:#2864dc}
+.kd-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.kd-nav button{font-size:18px;padding:14px 20px;border-radius:14px}
+.kd-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;justify-content:center}.kd-dots button{width:38px;height:38px;padding:0;border-radius:50%;font-size:14px;background:#fff;border:2px solid #cbd6e5;color:#43536d}
+.kd-dots button.done{background:#cfe0ff;border-color:#2864dc}.kd-dots button.now{outline:3px solid #e0a100;outline-offset:1px}
+.kd-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.kd-nums button{font-size:20px;padding:14px 4px;background:#e8f0ff}
+.kd-nums.names{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.kd-nums.names button{font-size:16px}.kd-nums button.has{background:#e4f7eb;color:#17683e}
+.kd-big{font-size:20px!important;padding:16px 22px!important;border-radius:16px!important}
+.kd-code{font:700 24px/1.3 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#f4f7fc;border-radius:12px;padding:10px;text-align:center;word-break:break-all}
+.kd-res{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}.kd-res span{border-radius:10px;padding:4px 8px;font-weight:700;background:#e4f7eb;color:#17683e}.kd-res span.x{background:#ffeaec;color:#ad2937}
+.kd-qr{max-width:200px;margin:8px auto}.kd-qr svg{width:100%;height:auto}
+.kd-x{background:transparent;color:#7a8aa3;padding:4px 8px;font-size:13px}
 body.pmode{background:#f5f7fb}body.pmode #app{display:none}#parentView{display:none}body.pmode #parentView{display:block;padding:14px 12px 30px}
 .pm-top{text-align:center;color:#55657e;font-size:13px;margin-bottom:10px;font-weight:700;letter-spacing:.3px}
 #printArea{display:none}
@@ -2427,6 +2450,7 @@ var qrcode = function() {
 <div class="layout">
 <nav class="tabs">
  <button class="tab active" data-tab="exam">📝 1. Шалгалт бэлтгэх</button>
+ <button class="tab" data-tab="online">💻 Цахимаар өгөх</button>
  <button class="tab" data-tab="entry">✍️ 2. Дүн шивэх</button>
  <button class="tab" data-tab="analysis">🧠 3. AI шинжилгээ · QR</button>
  <button class="tab" data-tab="klass">📊 4. Ангийн дүн</button>
@@ -2501,6 +2525,25 @@ var qrcode = function() {
 </section>
 
 <!-- ============ 2. ДҮН ШИВЭХ ============ -->
+<section id="online" class="panel">
+ <div class="card"><h2>💻 Шалгалтыг цахимаар өгөх</h2>
+  <p class="muted" style="margin-top:0">Хүүхдүүд цаасны оронд утас, таблет, компьютер дээр <b>яг ижил даалгаврыг</b> гүйцэтгэнэ. Хариу нь «Дүн шивэх» хүснэгтэд өөрөө орж, шинжилгээ, эцэг эхийн QR тайлан цаасан шалгалттай адил гарна. Хүүхдийн нэр интернэтэд хадгалагдахгүй.</p>
+  <div id="onInfo"></div></div>
+ <div class="card"><h2>А. Хүүхэд бүр өөрийн төхөөрөмжөөр (ангид эсвэл гэртээ)</h2>
+  <ol class="muted" style="margin-top:0;padding-left:20px"><li>«Шалгалтын холбоос үүсгэх» дарна.</li><li>Холбоосыг ангийн группт илгээх эсвэл QR-ыг самбарт харуулна.</li><li>Хүүхэд дугаараа (эсвэл нэрээ) сонгоод даалгавраа хийнэ.</li><li>Дуусмагц «📤 Багшид илгээх» дарж, гарсан холбоосыг танд Messenger, Viber, и-мэйлээр явуулна.</li><li>Та тэр холбоос дээр <b>энэ компьютерээс</b> дарахад хариу шууд орно.</li></ol>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="on_names" style="width:auto;margin-top:3px" onchange="db.meta.onNames=this.checked;save();$('onLink').innerHTML=''"> Хүүхэд нэрээ дарж сонгохоор сурагчдын нэрийг холбоост оруулах. Холбоосыг зөвхөн ангийн хаалттай группт илгээнэ үү. Унтраавал хүүхэд журналын дугаараа сонгоно.</label>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="on_key" style="width:auto;margin-top:3px" onchange="db.meta.onKey=this.checked;save();$('onLink').innerHTML=''"> Дуусмагц хүүхдэд оноо, аль даалгаврыг алдсаныг нь харуулах. Ингэвэл зөв хариу холбоост орно.</label>
+  <div class="actions"><button class="primary" onclick="makeOnlineLink()">🔗 Шалгалтын холбоос үүсгэх</button></div>
+  <div id="onLink"></div></div>
+ <div class="card"><h2>Б. Нэг төхөөрөмж дээр ээлжээр (ангийн компьютер, таблет)</h2>
+  <p class="muted" style="margin-top:0">Энэ төхөөрөмж дээр хүүхэд бүр нэрээ сонгоод ээлжлэн өгнө. Хариу шууд хадгалагдах тул холбоос илгээх шаардлагагүй. Багшийн хэсэг рүү буцахдаа баруун дээд буланд байгаа «Гарах» товчийг дарна.</p>
+  <div class="actions"><button class="green" onclick="startKiosk()">▶ Энэ төхөөрөмж дээр эхлүүлэх</button></div></div>
+ <div class="card"><h2>📥 Хүүхдүүдээс ирсэн хариу</h2>
+  <p class="muted" style="margin-top:0">Хүүхдийн илгээсэн холбоос дээр дарахад хариу өөрөө орно. Олон холбоос ирсэн бол бүгдийг нь доор нэг дор буулгаад «Оруулах» дарж болно. Хүүхдийн дэлгэц дээрх богино кодыг (жишээ нь <code>3.0123x012</code>) гараар бичиж оруулж ч болно.</p>
+  <textarea id="onPaste" placeholder="https://…#in=…&#10;https://…#in=…"></textarea>
+  <div class="actions"><button onclick="importPaste()">📥 Оруулах</button></div><div id="onMsg"></div>
+  <div class="scroll"><table id="onList"></table></div></div>
+</section>
 <section id="entry" class="panel">
  <div class="card">
   <h2>Сурагч бүртгэх</h2>
@@ -2608,6 +2651,7 @@ var qrcode = function() {
 <footer>Тест шалгалт, алдааны ухаалаг шинжилгээ, эцэг эхийн QR тайлан · туршилтын хувилбар</footer>
 </div>
 <div id="parentView"></div>
+<div id="kidView"></div>
 <div id="printArea"></div>
 <div id="toast"></div>
 <script>/* ===== ШИНЖИЛГЭЭНИЙ ХӨДӨЛГҮҮР (DOM-гүй, цэвэр функцууд) ===== */
@@ -2806,7 +2850,7 @@ let db=load(),cur=null;
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
-function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));({exam:renderExam,entry:renderEntry,analysis:renderAnalysis,klass:renderClass,settings:renderSettings})[id]();window.scrollTo({top:0})}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));({exam:renderExam,online:renderOnline,entry:renderEntry,analysis:renderAnalysis,klass:renderClass,settings:renderSettings})[id]();window.scrollTo({top:0})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function hasResults(){return db.st.some(s=>(s.a||[]).some(x=>x!=null))}
 function graded(){return db.st.filter(s=>(s.a||[]).some(x=>x!=null))}
@@ -2910,7 +2954,7 @@ function cellCls(v,k){return v==null?'':v<0?'blank':v===k?'ok':'bad'}
 function scoreOf(s){return db.q.reduce((n,q,i)=>n+((s.a||[])[i]===q.k?1:0),0)}
 function renderEntry(){const T=$('entryTable');if(!db.st.length){T.innerHTML='<tr><td class="muted" style="text-align:left">Сурагч бүртгээгүй байна. Дээрээс нэр нэмнэ үү.</td></tr>';return}
  T.innerHTML=`<tr><th>Код</th><th style="text-align:left">Нэр</th>${db.q.map((q,i)=>`<th title="${esc(q.t||q.x)}">${i+1}<small>${LET[q.k]}</small></th>`).join('')}<th>Зөв</th><th></th></tr>`+
- db.st.map((s,si)=>`<tr><td><b>${esc(s.code)}</b></td><td class="nm"><input class="nmi" data-s="${si}" value="${esc(s.name)}"></td>${db.q.map((q,qi)=>{const v=(s.a||[])[qi];return`<td><input class="cell ${cellCls(v,q.k)}" data-s="${si}" data-q="${qi}" value="${cellTxt(v)}" autocomplete="off" inputmode="text"></td>`}).join('')}<td><b id="sc${si}">${scoreOf(s)}/${db.q.length}</b></td><td><button class="sm" data-act="an" data-s="${si}" title="Шинжилгээ">🧠</button> <button class="sm danger" data-act="del" data-s="${si}" title="Устгах">✕</button></td></tr>`).join('')}
+ db.st.map((s,si)=>`<tr><td><b>${esc(s.code)}</b>${s.on?' <span title="Цахимаар өгсөн">💻</span>':''}</td><td class="nm"><input class="nmi" data-s="${si}" value="${esc(s.name)}"></td>${db.q.map((q,qi)=>{const v=(s.a||[])[qi];return`<td><input class="cell ${cellCls(v,q.k)}" data-s="${si}" data-q="${qi}" value="${cellTxt(v)}" autocomplete="off" inputmode="text"></td>`}).join('')}<td><b id="sc${si}">${scoreOf(s)}/${db.q.length}</b></td><td><button class="sm" data-act="an" data-s="${si}" title="Шинжилгээ">🧠</button> <button class="sm danger" data-act="del" data-s="${si}" title="Устгах">✕</button></td></tr>`).join('')}
 const VALMAP={...LETMAP,'1':0,'2':1,'3':2,'4':3};
 function cellAt(s,q){return document.querySelector(`.cell[data-s="${s}"][data-q="${q}"]`)}
 function moveFrom(c,ds,dq){let s=+c.dataset.s,q=+c.dataset.q+dq;if(dq>0&&q>=db.q.length){q=0;s++}if(dq<0&&q<0){q=db.q.length-1;s--}s+=ds;const n=cellAt(s,q);if(n){n.focus();n.select()}}
@@ -3109,6 +3153,91 @@ function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const 
 function clearStudents(){if(confirm('Бүх сурагч, шивсэн дүнг устгах уу?')){db.st=[];save();toast('Устгалаа')}}
 function resetAll(){if(confirm('Тест, сурагч, бүх мэдээллийг анхны байдалд оруулах уу?')){db=defaultDb();save();showTab('exam')}}
 
+
+/* ---------- Цахим шалгалт ---------- */
+async function zEnc(o){const j=JSON.stringify(o);if(typeof CompressionStream!=='undefined'){try{return'y'+b64u(await deflate(mapBytes(j)))}catch(e){}}return'j'+b64u(new TextEncoder().encode(j))}
+async function zDec(t){const u=ub64u(t.slice(1));return JSON.parse(t[0]==='y'?unmapBytes(await inflate(u)):new TextDecoder().decode(u))}
+function examHash(){return hash(JSON.stringify(db.q.map(q=>[q.t||'',q.x||'',q.o,q.k]))).toString(36)}
+function codeNum(c){return+String(c||'').replace(/\D/g,'')||0}
+function examPack(o={}){const m=db.meta,E={v:1,h:examHash(),s:m.s,c:m.c,e:m.e,sj:m.subj,d:m.d,q:db.q.map(q=>{const r=[q.t||'',q.x||'',q.o],l=lvOf(q);if(l)r.push(l);return r}),n:db.st.map(x=>codeNum(x.code))};
+ if(o.key)E.k=db.q.map(q=>q.k).join('');if(o.names)E.nm=db.st.map(x=>x.name);return E}
+function renderOnline(){$('on_names').checked=!!db.meta.onNames;$('on_key').checked=!!db.meta.onKey;
+ $('onInfo').innerHTML=`<div class="notice info" style="margin-bottom:0">Одоогийн тест: <b>${esc(jn(db.meta.subj,db.meta.e))}</b> · ${db.q.length} даалгавар · тестийн код <b>${examHash()}</b>. Холбоос илгээсний дараа тестээ өөрчилбөл ирсэн хариу таарахгүй тул шинэ холбоос үүсгэнэ.</div>${location.href.split('#')[0]!==baseUrl()?`<div class="notice err" style="margin-bottom:0">⚠️ Та системийг вэб хаягаар биш нээсэн байна. Хүүхдийн илгээсэн хариу <b>${esc(baseUrl())}</b> хаяг дээр нээгдэх тул цахим шалгалтыг тэр хаягаар нээж ашиглана уу. Энд байгаа сурагч, тестээ «⚙️ Тохиргоо» → JSON нөөцөөр шилжүүлж болно.</div>`:''}`;
+ const D=db.st;$('onList').innerHTML=D.length?`<tr><th>Код</th><th>Нэр</th><th>Төлөв</th><th>Зөв</th></tr>`+D.map(x=>{const has=(x.a||[]).some(v=>v!=null);return`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${x.on?'<span class="badge green">💻 цахимаар ирсэн</span>':has?'<span class="badge">цаасаар шивсэн</span>':'<span class="muted">хүлээгдэж байна</span>'}</td><td>${has?scoreOf(x)+'/'+db.q.length:''}</td></tr>`}).join(''):'<tr><td class="muted">Сурагч бүртгээгүй байна. Бүртгээгүй бол хүүхэд дугаараа сонгох ба хариу ирэхэд «3-р сурагч» гэх мэтээр шинээр нэмэгдэнэ.</td></tr>'}
+async function makeOnlineLink(){if(!db.q.length)return toast('Тестэд даалгавар алга');if(db.meta.onNames&&!db.st.length)toast('Сурагч бүртгээгүй тул хүүхэд дугаараа сонгоно');
+ const url=baseUrl()+'#t='+await zEnc(examPack({key:!!db.meta.onKey,names:!!db.meta.onNames})),r=qrSvg(url),okQR=r&&r.ver<=25;
+ $('onLink').innerHTML=`<div class="notice ok">✓ Холбоос бэлэн (${url.length} тэмдэгт). Хүүхдүүдэд илгээнэ үү.</div><input type="text" readonly value="${esc(url)}" onclick="this.select()">
+  <div class="actions"><button class="primary" onclick="copyText(${esc(JSON.stringify(url))}).then(ok=>toast(ok?'Хуулагдлаа':'Хуулж чадсангүй — гараар хуулна уу'))">📋 Холбоос хуулах</button><button onclick="window.open(${esc(JSON.stringify(url))},'_blank')">↗ Хүүхдийн харагдацаар туршиж үзэх</button></div>
+  ${okQR?`<div style="max-width:230px;margin-top:10px">${r.svg}</div><p class="muted">Энэ QR-ыг самбарт харуулж эсвэл хэвлэж өгвөл хүүхэд утсаараа уншуулаад шууд эхэлнэ.</p>`:'<p class="muted">Холбоос урт тул QR-д багтсангүй. Холбоосыг группт илгээнэ үү.</p>'}
+  ${isPublic()?'':'<div class="notice err">Веб хаяг тохируулаагүй тул холбоос зөвхөн энэ компьютер дээр нээгдэнэ.</div>'}`}
+function parseIn(t){const m=String(t).match(/#in=([0-9a-z]{2,8})\.(\d{1,3})\.([0-3x]{1,60})(?:\.(\d{1,4}))?/);return m?{h:m[1],num:+m[2],a:m[3].split('').map(c=>c==='x'?-1:+c),min:m[4]?+m[4]:null}:null}
+function parseShort(t){const m=String(t).trim().match(/^(\d{1,3})\s*[.\-\s]\s*([0-3x]{1,60})$/i);return m?{h:null,num:+m[1],a:m[2].toLowerCase().split('').map(c=>c==='x'?-1:+c)}:null}
+function applyIn(R,ask){if(R.h&&R.h!==examHash())return{err:`өөр тестийн хариу байна (тестийн код ${R.h}, одоогийн тест ${examHash()}). Тестээ өөрчилсөн эсвэл өөр тест сонгосон байж магадгүй.`};
+ if(R.a.length!==db.q.length)return{err:`даалгаврын тоо таарахгүй (${R.a.length} ба ${db.q.length})`};
+ const code='С'+String(R.num).padStart(2,'0');let st=db.st.find(x=>x.code===code),added=false;
+ if(!st){st={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code,name:R.num+'-р сурагч',a:[],ai:'',nt:'',af:false};db.st.push(st);added=true}
+ const old=(st.a||[]).some(v=>v!=null),same=old&&JSON.stringify(st.a)===JSON.stringify(R.a);
+ if(same)return{st,same:true};if(old&&ask&&!confirm(`${code} · ${st.name}-д өмнө нь хариу оруулсан байна. Шинэ цахим хариугаар солих уу?`))return{err:'солихоос татгалзсан'};
+ st.a=R.a.slice();st.on=1;if(R.min!=null)st.min=R.min;save();return{st,added}}
+function handleInHash(h){const R=parseIn(h);history.replaceState(null,'',location.pathname+location.search);showTab('entry');
+ if(!R)return toast('Хариуны холбоос буруу байна');
+ const res=applyIn(R,true);if(res.err){$('onMsg').innerHTML='';showTab('online');$('onMsg').innerHTML=`<div class="notice err">Хариуг оруулсангүй: ${esc(res.err)}</div>`;return}
+ renderEntry();toast(`${res.st.code} · ${res.st.name}: цахим хариу ${res.same?'өмнө нь орсон байна':'орлоо'} (${scoreOf(res.st)}/${db.q.length})`)}
+function importPaste(){const L=$('onPaste').value.split(/\s+/).filter(t=>/#in=/.test(t)||/^\d{1,3}[.\-][0-3x]+$/i.test(t)),ok=[],bad=[];
+ L.forEach(t=>{const R=parseIn(t)||parseShort(t);if(!R){bad.push(t.slice(0,40)+': уншигдсангүй');return}const r=applyIn(R,false);if(r.err)bad.push(R.num+'-р сурагч: '+r.err);else ok.push(`${r.st.code} ${r.st.name} (${scoreOf(r.st)}/${db.q.length})${r.added?' — шинээр нэмэгдсэн':''}`)});
+ $('onMsg').innerHTML=(ok.length?`<div class="notice ok">✓ ${ok.length} хүүхдийн хариу орлоо: ${ok.map(esc).join('; ')}</div>`:'')+(bad.length?`<div class="notice err">${bad.map(esc).join('<br>')}</div>`:'')+(!L.length?'<div class="notice err">Хариуны холбоос (…#in=…) эсвэл код олдсонгүй.</div>':'');
+ if(ok.length)$('onPaste').value='';renderOnline()}
+/* хүүхдийн дэлгэц */
+const KIDKEY='oyun_kid_v1';let K=null;
+function kidSave(){if(K.mode==='online')try{localStorage.setItem(KIDKEY,JSON.stringify({h:K.E.h,num:K.num,name:K.name,a:K.a,i:K.i,stage:K.stage,t0:K.t0}))}catch(e){}}
+function kidQ(i){const r=K.E.q[i];return{t:r[0],x:r[1],o:r[2],lv:r[3]||0}}
+async function bootKid(t){document.body.classList.add('kmode');try{if(typeof DecompressionStream==='undefined'&&t[0]==='y')throw new Error('old');const E=await zDec(t);
+  K={E,mode:'online',num:null,name:'',a:E.q.map(()=>-1),i:0,stage:'who'};
+  try{const sv=JSON.parse(localStorage.getItem(KIDKEY));if(sv&&sv.h===E.h&&Array.isArray(sv.a)&&sv.a.length===E.q.length)Object.assign(K,sv)}catch(e){}
+  document.title=jn(E.sj,E.e)+' · цахим шалгалт';kidRender()}
+ catch(e){$('kidView').innerHTML=`<div class="kd"><div class="kd-card"><div class="notice err">${e.message==='old'?'Энэ браузер хуучин байна. Chrome эсвэл Safari-г шинэчлээд дахин нээнэ үү.':'Шалгалтын холбоос буруу эсвэл дутуу хуулагдсан байна. Багшаасаа холбоосыг дахин авна уу.'}</div></div></div>`}}
+function startKiosk(){if(!db.q.length)return toast('Тестэд даалгавар алга');if(!db.st.length)return toast('Эхлээд «Дүн шивэх» хэсэгт сурагчдаа бүртгэнэ үү');
+ K={E:examPack({key:!!db.meta.onKey,names:true}),mode:'kiosk',num:null,name:'',a:[],i:0,stage:'who'};document.body.classList.add('kmode');window.scrollTo({top:0});kidRender()}
+function kidExit(){if(K&&K.stage==='q'&&!confirm('Шалгалт дуусаагүй байна. Гарах уу? (Энэ хүүхдийн хариу хадгалагдахгүй)'))return;if(!confirm('Багшийн хэсэг рүү буцах уу?'))return;document.body.classList.remove('kmode');K=null;$('kidView').innerHTML='';showTab('online')}
+function kidPick(num,name){K.num=num;K.name=name||'';K.a=K.E.q.map(()=>-1);K.i=0;K.stage='q';K.t0=Date.now();kidSave();kidRender()}
+function kidAns(j){K.a[K.i]=j;kidSave();kidRender();if(K.i<K.E.q.length-1){const i0=K.i;setTimeout(()=>{if(K&&K.stage==='q'&&K.i===i0){K.i++;kidSave();kidRender()}},450)}}
+function kidGo(i){if(i>=K.E.q.length){K.stage='review'}else{K.i=Math.max(0,i);K.stage='q'}kidSave();kidRender();window.scrollTo({top:0})}
+function kidFinish(){const miss=K.a.filter(v=>v<0).length;if(miss&&!confirm(`${miss} даалгаварт хариулаагүй байна. Тэгсэн ч дуусгах уу?`))return;
+ K.min=Math.max(1,Math.round((Date.now()-(K.t0||Date.now()))/60000));K.stage='done';
+ if(K.mode==='kiosk'){const st=db.st.find(x=>codeNum(x.code)===K.num);if(st){st.a=K.a.slice();st.on=1;st.min=K.min;save()}}
+ kidSave();kidRender();window.scrollTo({top:0})}
+function kidResultUrl(){return location.href.split('#')[0]+'#in='+K.E.h+'.'+K.num+'.'+K.a.map(v=>v<0?'x':v).join('')+'.'+(K.min||0)}
+async function kidSend(){const url=kidResultUrl(),text=`${K.name||K.num+'-р сурагч'}: «${jn(K.E.sj,K.E.e)}» шалгалтын хариу`;
+ if(navigator.share){try{await navigator.share({title:'Шалгалтын хариу',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ const ok=await copyText(text+'\n'+url);toast(ok?'Холбоос хуулагдлаа. Багшдаа Messenger, Viber-ээр илгээнэ үү.':'Доорх холбоосыг хуулж багшдаа илгээнэ үү.')}
+function kidNew(){if(!confirm('Өөр хүүхэд энэ төхөөрөмжөөр шалгалт өгөх үү? (Өмнөх хүүхдийн хариуг багшид илгээсэн эсэхээ шалгаарай)'))return;K.stage='who';K.num=null;K.name='';K.a=K.E.q.map(()=>-1);try{localStorage.removeItem(KIDKEY)}catch(e){}kidRender()}
+function kidRender(){const E=K.E,n=E.q.length,head=`<div class="kd-top"><span>${esc(jn(E.sj,E.c))}</span>${K.mode==='kiosk'?'<button class="kd-x" onclick="kidExit()">✕ Гарах</button>':`<span>${esc(E.d||'')}</span>`}</div>`;let h='';
+ if(K.stage==='who'){const nums=E.n&&E.n.length?E.n:Array.from({length:40},(_,i)=>i+1),names=E.nm&&E.nm.length===nums.length;
+  const has=K.mode==='kiosk'?new Set(db.st.filter(x=>(x.a||[]).some(v=>v!=null)).map(x=>codeNum(x.code))):new Set();
+  h=`<div class="kd-card"><h1>📝 ${esc(E.e||'Шалгалт')}</h1><p class="muted" style="margin-top:0">${n} даалгавар. Даалгавар бүрийг анхааралтай уншаад зөв хариултаа дарна. Бодох шаардлагатай бол ноорог цаас ашиглаарай.</p>
+   <h2 style="margin:16px 0 10px">${names?'👋 Нэрээ дарна уу':'👋 Журналын дугаараа дарна уу'}</h2>
+   <div class="kd-nums${names?' names':''}">${nums.map((v,i)=>`<button class="${has.has(v)?'has':''}" onclick='kidPick(${v},${esc(JSON.stringify(names?E.nm[i]:''))})'>${names?esc(E.nm[i]):v}${has.has(v)?' ✓':''}</button>`).join('')}</div></div>`}
+ else if(K.stage==='q'){const q=kidQ(K.i),done=K.a.filter(v=>v>=0).length;
+  h=`<div class="kd-card"><div class="kd-top"><span>👤 ${esc(K.name||K.num+'-р сурагч')}</span><span>${K.i+1} / ${n}</span></div><div class="kd-prog"><span style="width:${Math.round(done/n*100)}%"></span></div>
+   <div class="kd-q">${q.lv?`<span class="lv">${LVS[q.lv]} ${LVN[q.lv]}</span>`:''}<span style="color:#2864dc">${K.i+1}.</span> ${q.t?esc(q.t):`<span class="ex">${esc(q.x)} = ?</span>`}</div>
+   <div class="kd-opts">${q.o.map((o,j)=>`<button class="kd-opt${K.a[K.i]===j?' sel':''}" onclick="kidAns(${j})"><i>${LET[j]}</i>${esc(o)}</button>`).join('')}</div>
+   <div class="kd-nav"><button onclick="kidGo(${K.i-1})" ${K.i?'':'disabled'}>← Өмнөх</button><button class="primary" onclick="kidGo(${K.i+1})">${K.i===n-1?'Шалгах →':'Дараах →'}</button></div>
+   <div class="kd-dots">${E.q.map((_,i)=>`<button class="${K.a[i]>=0?'done':''}${i===K.i?' now':''}" onclick="kidGo(${i})">${i+1}</button>`).join('')}</div></div>`}
+ else if(K.stage==='review'){const miss=K.a.map((v,i)=>v<0?i:-1).filter(i=>i>=0);
+  h=`<div class="kd-card" style="text-align:center"><h1>🔎 Шалгаад дуусгая</h1>${miss.length?`<p style="font-size:18px">Хариулаагүй даалгавар: <b>${miss.map(i=>i+1).join(', ')}</b></p><div class="kd-dots">${miss.map(i=>`<button class="now" onclick="kidGo(${i})">${i+1}</button>`).join('')}</div>`:'<p style="font-size:18px">Бүх даалгаварт хариулсан байна. 👍</p>'}
+   <div class="kd-nav" style="justify-content:center;flex-wrap:wrap"><button onclick="kidGo(0)">← Дахин харах</button><button class="green kd-big" onclick="kidFinish()">✅ Дуусгах</button></div></div>`}
+ else{const sc=E.k?K.a.filter((v,i)=>v===+E.k[i]).length:null;
+  const res=E.k?`<p style="font-size:22px;margin:6px 0"><b>${sc} / ${n}</b> зөв</p><div class="kd-res">${K.a.map((v,i)=>`<span class="${v===+E.k[i]?'':'x'}">${i+1} ${v===+E.k[i]?'✓':'✗'}</span>`).join('')}</div>`:'';
+  if(K.mode==='kiosk')h=`<div class="kd-card" style="text-align:center"><h1>🎉 Баярлалаа, ${esc(K.name)}!</h1><p style="font-size:18px">Шалгалт дууслаа. Хариу чинь багшид хадгалагдлаа.</p>${res}<div class="kd-nav" style="justify-content:center"><button class="primary kd-big" onclick="K.stage='who';kidRender()">▶ Дараагийн хүүхэд</button></div></div>`;
+  else{const url=kidResultUrl(),r=qrSvg(url);
+   h=`<div class="kd-card" style="text-align:center"><h1>🎉 Баярлалаа${K.name?', '+esc(K.name):''}!</h1><p style="font-size:18px;margin:4px 0">Шалгалт дууслаа.</p>${res}
+    <div class="notice info" style="text-align:left;font-size:15px"><b>Сүүлийн алхам:</b> доорх товчийг дараад хариугаа <b>багшдаа илгээнэ үү</b> (Messenger, Viber, и-мэйл). Илгээхгүй бол багшид хариу очихгүй.</div>
+    <button class="green kd-big" onclick="kidSend()">📤 Багшид илгээх</button>
+    <p class="muted" style="margin:14px 0 4px">Эсвэл багш энэ кодыг бичиж авна:</p><div class="kd-code">${K.num}.${K.a.map(v=>v<0?'x':v).join('')}</div>
+    ${r&&r.ver<=15?`<div class="kd-qr">${r.svg}</div><p class="muted" style="margin:0">Багш утсаараа уншуулж болно</p>`:''}
+    <p style="margin-top:18px"><button class="kd-x" onclick="kidNew()">Өөр хүүхэд энэ төхөөрөмжөөр өгөх</button></p></div>`}}
+ $('kidView').innerHTML=`<div class="kd">${head}${h}</div>`}
+
 /* ---------- Эхлэл: QR-аар орж ирсэн бол эцэг эхийн тайлан ---------- */
 const WAIT='<div class="rep"><div class="box sum" style="text-align:center"><h3>⏳ Тайлан хараахан бэлэн болоогүй байна</h3><p style="margin:0">Багш шалгалтыг засаж дууссаны дараа тайлан энд нээгдэнэ. Хүүхдийн засагдсан хуудсыг гартаа авсны дараа энэ QR-г дахин уншуулна уу.</p></div></div>';
 async function bootPaper(h){document.body.classList.add('pmode');const[e,q,k]=h.slice(3).split('.');
@@ -3118,13 +3247,13 @@ async function bootPaper(h){document.body.classList.add('pmode');const[e,q,k]=h.
   const P=await decBlob(d.s[q],k),A=analyze(P);document.title=P.n+' · эцэг эхийн тайлан';
   $('parentView').innerHTML=`<div class="pm-top">${esc(jn((P.s||'').toUpperCase(),'ЭЦЭГ ЭХЭД ЗОРИУЛСАН ТАЙЛАН'))}</div>`+reportHTML(P,A,{teacher:false})}
  catch(err){$('parentView').innerHTML=`<div class="rep"><div class="notice err">${err.message==='old'?'Таны утасны браузер хуучин байна. Chrome эсвэл Safari-г шинэчлээд дахин уншуулна уу.':err.message==='net'?'Интернэт холболтоо шалгаад дахин уншуулна уу.':'Тайланг нээж чадсангүй. QR кодыг дахин уншуулна уу.'}</div></div>`}}
-async function boot(){const h=location.hash;if(h.startsWith('#p='))return bootPaper(h);
+async function boot(){const h=location.hash;if(h.startsWith('#p='))return bootPaper(h);if(h.startsWith('#t='))return bootKid(h.slice(3));if(h.startsWith('#in=')){renderExam();return handleInHash(h)}
  if(h.startsWith('#r=')){document.body.classList.add('pmode');
   try{if(/[zyY]/.test(h[3])&&typeof DecompressionStream==='undefined')throw new Error('old');const P=await decodeP(h.slice(3)),A=analyze(P);document.title=P.n+' · эцэг эхийн тайлан';
    $('parentView').innerHTML=`<div class="pm-top">${esc(jn((P.s||'').toUpperCase(),'ЭЦЭГ ЭХЭД ЗОРИУЛСАН ТАЙЛАН'))}</div>`+reportHTML(P,A,{teacher:false})}
   catch(e){$('parentView').innerHTML=`<div class="rep"><div class="notice err">${e.message==='old'?'Таны утасны браузер хуучин байна. Chrome эсвэл Safari-г шинэчлээд дахин уншуулна уу.':'Тайланг уншиж чадсангүй. QR кодыг дахин уншуулна уу.'}</div></div>`}return}
  renderExam()}
-window.addEventListener('hashchange',()=>{if(/^#[rp]=/.test(location.hash)||document.body.classList.contains('pmode'))location.reload()});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#in=')&&!document.body.classList.contains('pmode')&&!document.body.classList.contains('kmode'))return handleInHash(location.hash);if(/^#([rp]|t)=/.test(location.hash)||document.body.classList.contains('pmode')||document.body.classList.contains('kmode'))location.reload()});
 boot();
 </script>
 </body></html>
